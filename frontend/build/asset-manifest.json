@@ -1,14 +1,15 @@
 {
   "files": {
     "main.css": "/static/css/main.e6c13ad2.css",
-    "main.js": "/static/js/main.19d42182.js",
+    "main.js": "/static/js/main.90bf8d88.js",
+    "static/media/hailuo-2_3_Create_a_luxury_cinematic_perfume_advertisement_for_a_premium_fragrance_brand_na-0.mp4": "/static/media/hailuo-2_3_Create_a_luxury_cinematic_perfume_advertisement_for_a_premium_fragrance_brand_na-0.905509a3b81d242c8dd7.mp4",
     "static/media/thezurologo.png": "/static/media/thezurologo.aa93abf96f7d1419f5d9.png",
     "index.html": "/index.html",
     "main.e6c13ad2.css.map": "/static/css/main.e6c13ad2.css.map",
-    "main.19d42182.js.map": "/static/js/main.19d42182.js.map"
+    "main.90bf8d88.js.map": "/static/js/main.90bf8d88.js.map"
   },
   "entrypoints": [
     "static/css/main.e6c13ad2.css",
-    "static/js/main.19d42182.js"
+    "static/js/main.90bf8d88.js"
   ]
 }

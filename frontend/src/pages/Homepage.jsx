@@ -1,9 +1,19 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { API_URL } from "../config/api";
+import ProductShowcase from "./ProductShowcase";
+import NewArrivals from "./NewArrivals";
+import DealsGrid from "./DealsGrid";
+import ReelsCarousel from "./ReelsCarousel";
+import heroVideo from "../assest/logo/hailuo-2_3_Create_a_luxury_cinematic_perfume_advertisement_for_a_premium_fragrance_brand_na-0.mp4";
 
-const API = API_URL;
-const getToken = () => localStorage.getItem("token");
+// ─────────────────────────────────────────────────────────
+//  PRODUCT IMAGES — apni real product photos yahan import karo
+// ─────────────────────────────────────────────────────────
+import productImg1 from "../assest/logo/gpt-image-2_create_a_perfume_bottle_with_add_The_Zuro_brand_name-0.jpg";
+import productImg2 from "../assest/logo/gpt-image-2_create_a_perfume_bottle_with_add_The_Zuro_brand_name-0.jpg";
+import productImg3 from "../assest/logo/gpt-image-2_create_a_perfume_bottle_with_add_The_Zuro_brand_name-0.jpg";
+import productImg4 from "../assest/logo/gpt-image-2_create_a_perfume_bottle_with_add_The_Zuro_brand_name-0.jpg";
+
 
 const StarIcon = () => (
   <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
@@ -25,40 +35,54 @@ const BagIcon = () => (
   </svg>
 );
 
-// ── Video with image fallback ──
-const VideoWithFallback = ({ src, fallback, alt, imgPosition }) => {
-  const [videoFailed, setVideoFailed] = useState(false);
-
-  if (videoFailed) {
-    return (
-      <img
-        src={fallback}
-        alt={alt}
-        style={{ width:"100%", height:"100%", objectFit:"cover", display:"block", objectPosition: imgPosition }}
-      />
-    );
-  }
-
-  return (
-    <video
-      key={src}
-      autoPlay
-      muted
-      loop
-      playsInline
-      onError={() => setVideoFailed(true)}
-      style={{
-        width:"100%", height:"100%",
-        objectFit:"cover", display:"block",
-        objectPosition: imgPosition,
-      }}
-    >
-      <source src={src} type="video/mp4" onError={() => setVideoFailed(true)} />
-    </video>
-  );
-};
-
 const sortOptions = ["Relevance", "Price: Low to High", "Price: High to Low", "Rating"];
+
+// ─────────────────────────────────────────────────────────
+//  STATIC PRODUCT DATA — no backend, sab yahin se aata hai
+//  Naya product add karna ho to bas ek object aur daal do
+// ─────────────────────────────────────────────────────────
+const STATIC_PRODUCTS = [
+  {
+    id: 1,
+    brand: "THE ZURO",
+    title: "The Zuro Signature Eau De Parfum",
+    base_price: 1499,
+    sale_price: 999,
+    rating: 4.7,
+    review_count: 155,
+    media: [{ media_url: productImg1, is_primary: true, media_type: "image" }],
+  },
+  {
+    id: 2,
+    brand: "THE ZURO",
+    title: "The Zuro Oud Intense Perfume",
+    base_price: 1899,
+    sale_price: 1299,
+    rating: 4.8,
+    review_count: 320,
+    media: [{ media_url: productImg2, is_primary: true, media_type: "image" }],
+  },
+  {
+    id: 3,
+    brand: "THE ZURO",
+    title: "The Zuro White Musk Eau De Parfum",
+    base_price: 1699,
+    sale_price: null,
+    rating: 4.6,
+    review_count: 98,
+    media: [{ media_url: productImg3, is_primary: true, media_type: "image" }],
+  },
+  {
+    id: 4,
+    brand: "THE ZURO",
+    title: "The Zuro Amber Wood Perfume",
+    base_price: 2199,
+    sale_price: 1599,
+    rating: 4.9,
+    review_count: 210,
+    media: [{ media_url: productImg4, is_primary: true, media_type: "image" }],
+  },
+];
 
 const getPrimaryImage = (media) => {
   if (!Array.isArray(media) || !media.length) return null;
@@ -69,167 +93,54 @@ const getPrimaryImage = (media) => {
 };
 
 // ─────────────────────────────────────────────────────────
-//  HERO SLIDES — images + video
+//  HERO — Single Video
 // ─────────────────────────────────────────────────────────
-const HERO_SLIDES = [
-  {
-    label: "NEW SEASON",
-    headline: "Redefine\nYour Style",
-    sub: "Premium fashion curated for the bold",
-    bg: "linear-gradient(135deg,#0a0a0a 0%,#1a1a2e 100%)",
-    accent: "#c9a84c",
-    image: "/Brown Modern Fashion New Collection Tumblr Banner.png",
-    imgPosition: "center top",
-  },
-  {
-    label: "",
-    headline: "",
-    sub: "",
-    bg: "linear-gradient(135deg,#1a0810 0%,#2e0f22 100%)",
-    accent: "#e8c5a0",
-    video: "/perfume.mp4",
-    image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=800&q=90&auto=format&fit=crop&crop=center",
-    imgPosition: "center center",
-  },
-  {
-    label: "STEP IN STYLE",
-    headline: "Designer\nFootwear",
-    sub: "Walk bold — shoes that make a statement",
-    bg: "linear-gradient(135deg,#0a0f1a 0%,#0d1e38 100%)",
-    accent: "#6ba3d6",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=90&auto=format&fit=crop&crop=center",
-    imgPosition: "center center",
-  },
-  {
-    label: "WOMEN'S EDIT",
-    headline: "Effortless\nElegance",
-    sub: "Discover the new women's collection",
-    bg: "linear-gradient(135deg,#160808 0%,#2e1010 100%)",
-    accent: "#f5c6c6",
-    image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=800&q=90&auto=format&fit=crop&crop=top",
-    imgPosition: "center top",
-  },
-];
+const HERO_DATA = {
+  video: heroVideo,
+  bg: "linear-gradient(135deg,#1a0810 0%,#2e0f22 100%)",
+};
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const [products, setProducts]       = useState([]);
-  const [loading, setLoading]         = useState(true);
-  const [error, setError]             = useState(null);
+  const [products]                    = useState(STATIC_PRODUCTS);
   const [wishlistIds, setWishlistIds] = useState(new Set());
   const [sortBy, setSortBy]           = useState("Relevance");
   const [priceRange, setPriceRange]   = useState(Infinity);
   const [toast, setToast]             = useState(null);
-  const [heroIdx, setHeroIdx]         = useState(0);
-  const [heroAnim, setHeroAnim]       = useState(true);
   const [addingId, setAddingId]       = useState(null);
-  const heroTimer = useRef(null);
-
-  // ── hero auto-play ──
-  const startTimer = () => {
-    clearInterval(heroTimer.current);
-    heroTimer.current = setInterval(() => {
-      setHeroAnim(false);
-      setTimeout(() => {
-        setHeroIdx(i => (i + 1) % HERO_SLIDES.length);
-        setHeroAnim(true);
-      }, 350);
-    }, 5000);
-  };
-  useEffect(() => { startTimer(); return () => clearInterval(heroTimer.current); }, []);
-
-  const goSlide = (i) => {
-    setHeroAnim(false);
-    setTimeout(() => { setHeroIdx(i); setHeroAnim(true); }, 250);
-    startTimer();
-  };
 
   const showToast = (msg, color = "#16a34a") => {
     setToast({ msg, color });
     setTimeout(() => setToast(null), 2500);
   };
 
-  // ── fetch products ──
-  useEffect(() => {
-    fetch(`${API}/products`)
-      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then(data => { setProducts(Array.isArray(data) ? data : []); setLoading(false); })
-      .catch(err => { setError(err.message); setLoading(false); });
-  }, []);
-
-  // ── fetch wishlist ids ──
-  useEffect(() => {
-    const token = getToken();
-    if (!token) return;
-    fetch(`${API}/wishlist/ids`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.json())
-      .then(ids => setWishlistIds(new Set(ids)))
-      .catch(() => {});
-  }, []);
-
-  const toggleWishlist = useCallback(async (e, productId) => {
+  // ── wishlist toggle (local only, no backend) ──
+  const toggleWishlist = useCallback((e, productId) => {
     e.stopPropagation();
-    const token = getToken();
-    if (!token) { navigate("/login"); return; }
-    const isAdded = wishlistIds.has(productId);
     setWishlistIds(prev => {
       const n = new Set(prev);
-      isAdded ? n.delete(productId) : n.add(productId);
-      return n;
-    });
-    try {
-      if (isAdded) {
-        await fetch(`${API}/wishlist/${productId}`, {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
-        });
+      if (n.has(productId)) {
+        n.delete(productId);
         showToast("Removed from Wishlist", "#6b7280");
       } else {
-        await fetch(`${API}/wishlist`, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ productId }),
-        });
+        n.add(productId);
         showToast("❤️ Saved to Wishlist");
       }
-    } catch {
-      setWishlistIds(prev => {
-        const n = new Set(prev);
-        isAdded ? n.add(productId) : n.delete(productId);
-        return n;
-      });
-      showToast("Something went wrong", "#dc2626");
-    }
-  }, [wishlistIds, navigate]);
+      return n;
+    });
+  }, []);
 
-  const addToBag = useCallback(async (e, product) => {
+  // ── add to bag (local only, no backend) ──
+  const addToBag = useCallback((e, product) => {
     e.stopPropagation();
-    const token = getToken();
-    if (!token) { navigate("/login"); return; }
     setAddingId(product.id);
-    try {
-      const r = await fetch(`${API}/products/${product.id}`, {
-        headers: { Authorization: `Bearer ${token}`, "Cache-Control": "no-cache" },
-      });
-      const detail = await r.json();
-      const variantId = detail.variants?.[0]?.id;
-      if (!variantId) { showToast("No variant available", "#dc2626"); return; }
-      const res = await fetch(`${API}/bag`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ variantId, quantity: 1 }),
-      });
-      if (!res.ok) { const err = await res.json(); showToast(err.error || "Error", "#dc2626"); return; }
-      showToast("🛒 Added to Bag!");
-    } catch {
-      showToast("Could not add to bag", "#dc2626");
-    } finally {
+    setTimeout(() => {
       setAddingId(null);
-    }
-  }, [navigate]);
+      showToast("🛒 Added to Bag!");
+    }, 400);
+  }, []);
 
   // ── filter + sort ──
-  const maxPrice = products.length ? Math.max(...products.map(p => p.sale_price ?? p.base_price ?? 0), 5000) : 5000;
   let filtered = priceRange === Infinity ? products : products.filter(p => (p.sale_price ?? p.base_price ?? 0) <= priceRange);
   if (sortBy === "Price: Low to High")
     filtered = [...filtered].sort((a, b) => (a.sale_price ?? a.base_price) - (b.sale_price ?? b.base_price));
@@ -237,8 +148,6 @@ export default function HomePage() {
     filtered = [...filtered].sort((a, b) => (b.sale_price ?? b.base_price) - (a.sale_price ?? a.base_price));
   else if (sortBy === "Rating")
     filtered = [...filtered].sort((a, b) => b.rating - a.rating);
-
-  const slide = HERO_SLIDES[heroIdx];
 
   return (
     <div style={{ minHeight: "100vh", background: "#f8f7f4" }}>
@@ -255,14 +164,6 @@ export default function HomePage() {
         .heart-btn { transition: transform .2s ease !important; }
         .heart-btn:hover { transform: scale(1.2) !important; }
         .btn-dark:hover { background: #333 !important; }
-
-        /* ── shimmer ── */
-        .shimmer {
-          background: linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);
-          background-size: 200%;
-          animation: shimmer 1.5s infinite;
-        }
-        @keyframes shimmer { 0%{background-position:200%} 100%{background-position:-200%} }
 
         /* ── hero text animation ── */
         @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
@@ -304,11 +205,11 @@ export default function HomePage() {
       )}
 
       {/* ════════════════════════════════════════
-          HERO  — 420 px tall
+          HERO  — Single Video 420 px tall
       ════════════════════════════════════════ */}
       <div style={{
         position:"relative", height:420, overflow:"hidden",
-        background:slide.bg, transition:"background .7s ease",
+        background:HERO_DATA.bg, transition:"background .7s ease",
       }}>
 
         {/* subtle grid lines */}
@@ -317,32 +218,26 @@ export default function HomePage() {
           backgroundImage:"repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0,rgba(255,255,255,.025) 1px,transparent 1px,transparent 80px)",
         }} />
 
-        {/* ── RIGHT photo / video ── */}
+        {/* ── VIDEO ── */}
         <div
           className="hero-img-wrap"
           style={{
-            position:"absolute", right:0, top:0,
+            position:"absolute", inset:0,
             width:"100%", height:"100%",
-            opacity: heroAnim ? 1 : 0,
-            transition:"opacity .45s ease",
           }}
         >
-          {/* VIDEO slide */}
-          {slide.video ? (
-            <VideoWithFallback
-              src={slide.video}
-              fallback={slide.image}
-              alt={slide.label}
-              imgPosition={slide.imgPosition}
-            />
-          ) : (
-            /* IMAGE slide */
-            <img
-              src={slide.image}
-              alt={slide.label}
-              style={{ objectPosition: slide.imgPosition }}
-            />
-          )}
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            style={{
+              width:"100%", height:"100%",
+              objectFit:"cover", display:"block",
+            }}
+          >
+            <source src={HERO_DATA.video} type="video/mp4" />
+          </video>
 
           {/* gradient blend: left edge fades into dark bg */}
           <div style={{
@@ -355,69 +250,33 @@ export default function HomePage() {
             background:"linear-gradient(to top, rgba(0,0,0,.45) 0%, transparent 40%)",
           }} />
         </div>
-
-        {/* glow behind photo */}
-        <div style={{
-          position:"absolute", right:"22%", top:"50%",
-          transform:"translate(50%,-50%)",
-          width:300, height:300, borderRadius:"50%",
-          background:`radial-gradient(circle, ${slide.accent}1a 0%, transparent 70%)`,
-          pointerEvents:"none", transition:"background .7s ease",
-        }} />
-
-        {/* ── LEFT text ── */}
-        <div style={{
-          position:"relative", zIndex:2, height:"100%",
-          display:"flex", flexDirection:"column", justifyContent:"center",
-          padding:"0 60px", maxWidth:530,
-        }}>
-          {heroAnim && (
-            <>
-              <p className="slide-in-0" style={{
-                margin:"0 0 12px", color:slide.accent, fontSize:10,
-                fontWeight:600, letterSpacing:4, textTransform:"uppercase",
-                fontFamily:"'Jost',sans-serif",
-              }}>
-                {slide.label}
-              </p>
-              <h1 className="slide-in-1" style={{
-                margin:"0 0 16px", color:"#fff", fontSize:56, fontWeight:900,
-                lineHeight:1.06, whiteSpace:"pre-line",
-                fontFamily:"'Playfair Display',serif",
-                textShadow:"0 4px 28px rgba(0,0,0,.5)",
-              }}>
-                {slide.headline}
-              </h1>
-              <p className="slide-in-2" style={{
-                margin:0, color:"rgba(255,255,255,.52)", fontSize:14,
-                fontFamily:"'Jost',sans-serif", fontWeight:300, letterSpacing:.5,
-              }}>
-                {slide.sub}
-              </p>
-            </>
-          )}
-        </div>
-
-        {/* dot nav */}
-        <div style={{ position:"absolute", bottom:24, left:60, display:"flex", gap:8, zIndex:3 }}>
-          {HERO_SLIDES.map((_, i) => (
-            <button key={i} className="dot-btn" onClick={() => goSlide(i)}
-              style={{
-                width: i === heroIdx ? 28 : 8, height:8, borderRadius:4,
-                background: i === heroIdx ? slide.accent : "rgba(255,255,255,.25)",
-              }} />
-          ))}
-        </div>
-
-        {/* slide counter */}
-        <div style={{
-          position:"absolute", bottom:28, right:60,
-          color:"rgba(255,255,255,.22)", fontSize:11,
-          letterSpacing:3, fontFamily:"'Jost',sans-serif",
-        }}>
-          0{heroIdx + 1} / 0{HERO_SLIDES.length}
-        </div>
       </div>
+
+      {/* ════════════════════════════════════════
+          PRODUCT SHOWCASE — Bestsellers / New Arrivals
+      ════════════════════════════════════════ */}
+      <ProductShowcase />
+
+      <div style={{ height: 20, background: "#f8f7f4" }} />
+
+      {/* ════════════════════════════════════════
+          NEW ARRIVAL
+      ════════════════════════════════════════ */}
+      <NewArrivals />
+
+      <div style={{ height: 20, background: "#f8f7f4" }} />
+
+      {/* ════════════════════════════════════════
+          PARFUM PRIVÉ DEALS
+      ════════════════════════════════════════ */}
+      <DealsGrid />
+
+      <div style={{ height: 20, background: "#f8f7f4" }} />
+
+      {/* ════════════════════════════════════════
+          SHOP FROM REELS
+      ════════════════════════════════════════ */}
+      <ReelsCarousel />
 
       {/* ════════════════════════════════════════
           FILTER BAR
@@ -440,7 +299,7 @@ export default function HomePage() {
         <div style={{ width:1, height:18, background:"#e5e5e5" }} />
 
         <span style={{ fontSize:11, color:"#bbb", fontFamily:"'Jost',sans-serif", letterSpacing:1 }}>
-          {loading ? "Loading…" : `${filtered.length} ${filtered.length === 1 ? "product" : "products"}`}
+          {`${filtered.length} ${filtered.length === 1 ? "product" : "products"}`}
         </span>
 
         {/* price slider */}
@@ -451,18 +310,18 @@ export default function HomePage() {
           }}>
             Max Price
           </span>
-          <input type="range" min="100" max="5000" value={priceRange}
+          <input type="range" min="100" max="5000" value={priceRange === Infinity ? 5000 : priceRange}
             onChange={e => setPriceRange(Number(e.target.value))}
             className="range-styled"
             style={{
               width:130,
-              background:`linear-gradient(to right,#c9a84c ${((priceRange - 100) / 4900) * 100}%,#e0e0e0 0%)`,
+              background:`linear-gradient(to right,#c9a84c ${(((priceRange === Infinity ? 5000 : priceRange) - 100) / 4900) * 100}%,#e0e0e0 0%)`,
             }} />
           <span style={{
             fontSize:13, fontWeight:600, color:"#1a1a1a",
             fontFamily:"'Jost',sans-serif", minWidth:60,
           }}>
-            ₹{priceRange.toLocaleString()}
+            ₹{(priceRange === Infinity ? 5000 : priceRange).toLocaleString()}
           </span>
         </div>
       </div>
@@ -483,33 +342,13 @@ export default function HomePage() {
           <div style={{ flex:1, height:1, background:"linear-gradient(to right,#e0e0e0,transparent)" }} />
         </div>
 
-        {/* skeleton */}
-        {loading && (
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(250px,1fr))", gap:22 }}>
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} style={{ borderRadius:8, overflow:"hidden", background:"#fff" }}>
-                <div className="shimmer" style={{ height:290 }} />
-                <div style={{ padding:16 }}>
-                  <div className="shimmer" style={{ height:10, borderRadius:4, marginBottom:10, width:"55%" }} />
-                  <div className="shimmer" style={{ height:15, borderRadius:4, marginBottom:12, width:"80%" }} />
-                  <div className="shimmer" style={{ height:10, borderRadius:4, width:"35%" }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {error && (
-          <p style={{ color:"#dc2626", fontFamily:"'Jost',sans-serif" }}>⚠️ {error}</p>
-        )}
-
-        {!loading && filtered.length === 0 && (
+        {filtered.length === 0 && (
           <div style={{ textAlign:"center", padding:"70px 20px" }}>
             <div style={{ fontSize:52 }}>🔍</div>
             <p style={{ color:"#888", fontFamily:"'Jost',sans-serif", fontSize:14, marginTop:12 }}>
               No products found
             </p>
-            <button onClick={() => setPriceRange(5000)}
+            <button onClick={() => setPriceRange(Infinity)}
               style={{
                 marginTop:14, padding:"11px 26px", background:"#1a1a1a",
                 color:"#fff", border:"none", borderRadius:3, cursor:"pointer",
@@ -521,8 +360,8 @@ export default function HomePage() {
           </div>
         )}
 
-        {!loading && filtered.length > 0 && (
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(250px,1fr))", gap:22 }}>
+        {filtered.length > 0 && (
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(4, 1fr)", gap:32 }}>
             {filtered.map(product => {
               const imgUrl    = getPrimaryImage(product.media);
               const salePrice = product.sale_price ?? null;
@@ -542,7 +381,7 @@ export default function HomePage() {
                   }}>
 
                   {/* image */}
-                  <div style={{ position:"relative", height:290, background:"#f5f4f0", overflow:"hidden" }}>
+                  <div style={{ position:"relative", height:340, background:"#f5f4f0", overflow:"hidden" }}>
                     {imgUrl
                       ? <img src={imgUrl} alt={product.title} className="card-img"
                           style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }}
@@ -654,34 +493,6 @@ export default function HomePage() {
           </div>
         )}
       </div>
-
-      {/* ════════════════════════════════════════
-          FOOTER
-      ════════════════════════════════════════ */}
-      {/* <div style={{
-        background:"#1a1a1a", padding:"36px 40px",
-        display:"flex", gap:32, flexWrap:"wrap",
-        alignItems:"center", justifyContent:"space-between",
-      }}>
-        {[
-          { icon:"🚚", title:"Free Delivery",   sub:"On orders above ₹999" },
-          { icon:"↩️", title:"Easy Returns",    sub:"30-day return policy" },
-          { icon:"🔒", title:"Secure Payment",  sub:"100% safe checkout" },
-          { icon:"✨", title:"Premium Quality", sub:"Curated fashion brands" },
-        ].map(f => (
-          <div key={f.title} style={{ display:"flex", alignItems:"center", gap:12 }}>
-            <span style={{ fontSize:26 }}>{f.icon}</span>
-            <div>
-              <p style={{ margin:0, color:"#fff", fontSize:12, fontWeight:600, fontFamily:"'Jost',sans-serif" }}>
-                {f.title}
-              </p>
-              <p style={{ margin:0, color:"rgba(255,255,255,.38)", fontSize:11, fontFamily:"'Jost',sans-serif" }}>
-                {f.sub}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div> */}
     </div>
   );
 }

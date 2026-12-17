@@ -41,12 +41,13 @@ const NotFoundIcon = () => (
   </svg>
 );
 
+// ─────────────────────────────────────────────────────────
+//  NAV ITEMS — sirf yeh 4 rakhe hain: Shop, Perfume, New Arrivals, Contact Us
+//  (Men, Women, Shoes hata diye gaye hain)
+// ─────────────────────────────────────────────────────────
 const navItems = [
   { label: "Shop",         path: "/home" },
-  { label: "Men",          path: "/category/men" },
-  { label: "Women",        path: "/category/women" },
   { label: "PERFUME",      path: "/category/perfume" },
-  { label: "SHOES",        path: "/category/shoes" },
   { label: "NEW ARRIVALS", path: "/category/new-arrivals" },
   { label: "CONTACT US",   path: "/contact" },
 ];
@@ -262,29 +263,31 @@ export default function LuxuryHeader() {
         {/* MAIN HEADER */}
         <div className="header-wrapper" style={{ maxWidth: 1450, margin: "0 auto", height: 86, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 24px", background: "#fff" }}>
 
-          {/* LEFT */}
-          <div style={{ display: "flex", alignItems: "center", gap: 32, flex: 1 }}>
+          {/* LEFT — logo + mobile menu button */}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1 }}>
             <button className="mobile-menu" onClick={() => setMobileOpen(true)} style={{ border: "none", background: "transparent", cursor: "pointer", color: "#333" }}>
               <MenuIcon />
             </button>
             <img src={logo} alt="The Zuro" onClick={() => navigate("/home")} style={{ height: 58, width: "auto", objectFit: "contain", cursor: "pointer", flexShrink: 0 }} />
-            <nav className="left-nav" style={{ alignItems: "center", gap: 28 }}>
-              {navItems.map(({ label, path }) => {
-                const active = activeNav === label;
-                return (
-                  <div key={label} onClick={() => navigate(path)} style={{ position: "relative", cursor: "pointer", paddingBottom: 4 }}>
-                    <span style={{ fontSize: 12, letterSpacing: 1.3, fontWeight: active ? 700 : 600, color: active ? "rgb(184,147,58)" : "#444", fontFamily: "Montserrat", transition: "color 0.3s", whiteSpace: "nowrap" }}>
-                      {label}
-                    </span>
-                    {active && <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 2, background: "rgb(184,147,58)", borderRadius: 20 }} />}
-                  </div>
-                );
-              })}
-            </nav>
           </div>
 
+          {/* CENTER — nav menu */}
+          <nav className="left-nav" style={{ alignItems: "center", gap: 28, justifyContent: "center", flex: 1 }}>
+            {navItems.map(({ label, path }) => {
+              const active = activeNav === label;
+              return (
+                <div key={label} onClick={() => navigate(path)} style={{ position: "relative", cursor: "pointer", paddingBottom: 4 }}>
+                  <span style={{ fontSize: 12, letterSpacing: 1.3, fontWeight: active ? 700 : 600, color: active ? "rgb(184,147,58)" : "#444", fontFamily: "Montserrat", transition: "color 0.3s", whiteSpace: "nowrap" }}>
+                    {label}
+                  </span>
+                  {active && <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 2, background: "rgb(184,147,58)", borderRadius: 20 }} />}
+                </div>
+              );
+            })}
+          </nav>
+
           {/* RIGHT */}
-          <div style={{ display: "flex", alignItems: "center", gap: 20, flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, flexShrink: 0, flex: 1, justifyContent: "flex-end" }}>
             <div className="desktop-search" ref={searchRef} style={{ position: "relative" }}>
               <SearchBox />
             </div>
